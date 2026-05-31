@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroCarbono App — MVP Arcor | Programa Agro +30</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde-bosque: #1a3a2a;
+    --verde-medio: #2d6a4f;
+    --verde-claro: #40916c;
+    --verde-pasto: #52b788;
+    --verde-menta: #74c69d;
+    --tierra-oscura: #5c4033;
+    --tierra-media: #8b6355;
+    --tierra-calida: #c4956a;
+    --tierra-arena: #e9c46a;
+    --blanco: #f8f9f6;
+    --gris-suave: #eef0ec;
+    --gris-medio: #c8ccc4;
+    --gris-texto: #5a5f56;
+    --negro-suave: #1c1f1a;
+    --bronce: #cd7f32;
+    --plata: #8a9ba8;
+    --oro: #d4af37;
+    --sombra-profunda: 0 32px 64px rgba(0,0,0,0.35);
+    --sombra-suave: 0 4px 16px rgba(26,58,42,0.12);
+  }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d2218 0%, #1a3a2a 35%, #1e4d35 65%, #0d2218 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Sans', sans-serif;
+    padding: 40px 20px;
+    overflow-x: hidden;
+  }
+
+  /* Textura de fondo sutil */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(64,145,108,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(44,106,79,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .header-externo {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeSlideDown 0.8s ease both;
+  }
+
+  .header-externo .logo-arcor {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .logo-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--verde-pasto);
+  }
+
+  .header-externo h1 {
+    font-family: 'Playfair Display', serif;
+    color: var(--blanco);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .header-externo p {
+    color: var(--verde-menta);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    font-weight: 400;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  /* ===== MOCKUP SMARTPHONE ===== */
+  .phone-wrapper {
+    position: relative;
+    animation: fadeSlideUp 0.9s ease 0.2s both;
+  }
+
+  .phone-device {
+    width: 375px;
+    height: 780px;
+    background: #0a0a0a;
+    border-radius: 50px;
+    padding: 12px;
+    box-shadow:
+      var(--sombra-profunda),
+      0 0 0 1px rgba(255,255,255,0.08),
+      inset 0 0 0 1px rgba(255,255,255,0.04);
+    position: relative;
+  }
+
+  /* Bordes laterales del teléfono */
+  .phone-device::before {
+    content: '';
+    position: absolute;
+    left: -3px;
+    top: 100px;
+    width: 3px;
+    height: 35px;
+    background: #1a1a1a;
+    border-radius: 3px 0 0 3px;
+    box-shadow: 0 45px 0 #1a1a1a, 0 90px 0 #1a1a1a;
+  }
+
+  .phone-device::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 140px;
+    width: 3px;
+    height: 65px;
+    background: #1a1a1a;
+    border-radius: 0 3px 3px 0;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    background: var(--blanco);
+    border-radius: 40px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Notch / Dynamic Island */
+  .phone-notch {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 34px;
+    background: #0a0a0a;
+    border-radius: 20px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .notch-camera {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1a1a1a;
+    border: 2px solid #222;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  .notch-mic {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #2a2a2a;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px 8px;
+    background: var(--verde-bosque);
+    color: var(--blanco);
+    font-size: 0.7rem;
+    font-weight: 500;
+    flex-shrink: 0;
+    padding-top: 56px;
+  }
+
+  .status-time { font-weight: 600; letter-spacing: 0.03em; }
+
+  .status-icons {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .status-icons i { font-size: 0.65rem; }
+
+  /* ===== APP HEADER ===== */
+  .app-header {
+    background: var(--verde-bosque);
+    padding: 0 24px 20px;
+    color: var(--blanco);
+    flex-shrink: 0;
+  }
+
+  .app-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .app-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .app-logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--verde-claro), var(--verde-pasto));
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-logo-icon i { color: white; font-size: 0.85rem; }
+
+  .app-logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-logo-text .name {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1;
+    color: white;
+  }
+
+  .app-logo-text .sub {
+    font-size: 0.6rem;
+    color: var(--verde-menta);
+    letter-spacing: 0.06em;
+    font-weight: 400;
+  }
+
+  .app-header-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--tierra-calida), var(--tierra-media));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .app-header-avatar i { color: white; font-size: 0.85rem; }
+
+  .app-greeting {
+    font-size: 0.7rem;
+    color: var(--verde-menta);
+    opacity: 0.8;
+    margin-bottom: 2px;
+  }
+
+  .app-username {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: white;
+  }
+
+  /* ===== SCROLL CONTENT ===== */
+  .screen-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--gris-suave);
+    scrollbar-width: none;
+  }
+
+  .screen-content::-webkit-scrollbar { display: none; }
+
+  /* ===== TABS ===== */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ===== TAB: INICIO ===== */
+  #tab-inicio {
+    padding: 20px 18px;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #tab-inicio.active { display: flex; }
+
+  /* Banner Offline */
+  .offline-banner {
+    background: linear-gradient(135deg, var(--negro-suave), #2a2e28);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255,255,255,0.06);
+    box-shadow: var(--sombra-suave);
+  }
+
+  .offline-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(196,149,106,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .offline-icon i { color: var(--tierra-calida); font-size: 0.9rem; }
+
+  .offline-text .title {
+    color: var(--tierra-calida);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+
+  .offline-text .desc {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
+
+  .offline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tierra-calida);
+    margin-left: auto;
+    flex-shrink: 0;
+    animation: pulse-amber 2s infinite;
+  }
+
+  @keyframes pulse-amber {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(196,149,106,0.4); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(196,149,106,0); }
+  }
+
+  /* Card de Certificación */
+  .cert-card {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: var(--sombra-suave);
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+
+  .cert-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .cert-card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--verde-bosque);
+  }
+
+  .cert-badge {
+    background: linear-gradient(135deg, #f4e4b0, var(--tierra-arena));
+    color: var(--tierra-oscura);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .progress-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .progress-label span {
+    font-size: 0.68rem;
+    color: var(--gris-texto);
+    font-weight: 500;
+  }
+
+  .progress-label .pct {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--verde-claro);
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: var(--gris-suave);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 68%;
+    background: linear-gradient(90deg, var(--verde-claro), var(--verde-pasto));
+    border-radius: 10px;
+    position: relative;
+    animation: growBar 1.5s ease 0.5s both;
+  }
+
+  @keyframes growBar {
+    from { width: 0; }
+    to { width: 68%; }
+  }
+
+  .progress-bar-fill::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 20px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+    border-radius: 0 10px 10px 0;
+  }
+
+  .milestones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .milestones::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--gris-medio);
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+
+  .milestone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    z-index: 1;
+  }
+
+  .milestone-circle {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    border: 2px solid;
+  }
+
+  .milestone-circle.done {
+    background: var(--bronce);
+    border-color: var(--bronce);
+    color: white;
+  }
+
+  .milestone-circle.active {
+    background: white;
+    border-color: var(--verde-claro);
+    color: var(--verde-claro);
+    box-shadow: 0 0 0 3px rgba(64,145,108,0.15);
+  }
+
+  .milestone-circle.pending {
+    background: white;
+    border-color: var(--gris-medio);
+    color: var(--gris-medio);
+  }
+
+  .milestone-label {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-align: center;
+  }
+
+  .milestone-label.done { color: var(--bronce); }
+  .milestone-label.active { color: var(--verde-claro); }
+  .milestone-label.pending { color: var(--gris-medio); }
+
+  /* Card Sello Preferente */
+  .sello-card {
+    background: linear-gradient(135deg, var(--verde-bosque) 0%, var(--verde-medio) 100%);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 8px 24px rgba(26,58,42,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sello-card::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -20px;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .sello-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .sello-icon i { color: var(--tierra-arena); font-size: 1.1rem; }
+
+  .sello-info { flex: 1; }
+
+  .sello-info .sello-titulo {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 4px;
+  }
+
+  .sello-info .sello-desc {
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.4;
+  }
+
+  .sello-check {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .sello-check i { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--sombra-suave);
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+
+  .stat-icon.co2 { background: rgba(40,145,108,0.1); color: var(--verde-claro); }
+  .stat-icon.has { background: rgba(92,64,51,0.1); color: var(--tierra-media); }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--negro-suave);
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .stat-label {
+    font-size: 0.6rem;
+    color: var(--gris-texto);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  /* ===== TAB: REGISTRO ===== */
+  #tab-registro {
+    padding: 20px 18px;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #tab-registro.active { display: flex; }
+
+  .registro-header {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--negro-suave);
+  }
+
+  .registro-sub {
+    font-size: 0.68rem;
+    color: var(--gris-texto);
+    margin-top: 2px;
+    margin-bottom: 4px;
+  }
+
+  .practica-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .practica-btn {
+    background: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    box-shadow: var(--sombra-suave);
+    border: 2px solid transparent;
+    text-align: left;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .practica-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--verde-claro);
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: 14px;
+  }
+
+  .practica-btn:active::after { opacity: 0.08; }
+
+  .practica-btn.selected {
+    border-color: var(--verde-claro);
+    background: linear-gradient(135deg, #f0faf5, #e6f7ee);
+  }
+
+  .practica-icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.25rem;
+    transition: transform 0.2s;
+  }
+
+  .practica-btn:active .practica-icon-wrap { transform: scale(0.93); }
+
+  .practica-icon-wrap.laboreo { background: linear-gradient(135deg, #f5ede6, #e8d5c4); color: var(--tierra-media); }
+  .practica-icon-wrap.biofert { background: linear-gradient(135deg, #e6f5ec, #c8ebd8); color: var(--verde-claro); }
+  .practica-icon-wrap.suelo { background: linear-gradient(135deg, #e6f0f5, #c4dce8); color: #4a7f9a; }
+
+  .practica-info { flex: 1; }
+
+  .practica-info .p-nombre {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--negro-suave);
+    margin-bottom: 3px;
+  }
+
+  .practica-info .p-desc {
+    font-size: 0.62rem;
+    color: var(--gris-texto);
+    line-height: 1.4;
+  }
+
+  .practica-co2 {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .practica-co2 .co2-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--verde-claro);
+  }
+
+  .practica-co2 .co2-label {
+    font-size: 0.55rem;
+    color: var(--gris-texto);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .practica-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--verde-claro);
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .practica-check i { color: white; font-size: 0.55rem; }
+  .practica-btn.selected .practica-check { display: flex; }
+
+  .registro-submit {
+    background: linear-gradient(135deg, var(--verde-claro), var(--verde-pasto));
+    color: white;
+    border: none;
+    border-radius: 16px;
+    padding: 16px;
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(40,145,108,0.3);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .registro-submit:active { transform: scale(0.98); }
+
+  .registro-fecha {
+    background: white;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: var(--sombra-suave);
+  }
+
+  .registro-fecha i { color: var(--verde-claro); font-size: 0.85rem; }
+
+  .registro-fecha span {
+    font-size: 0.7rem;
+    color: var(--gris-texto);
+    font-weight: 500;
+  }
+
+  .registro-fecha .fecha-val {
+    color: var(--negro-suave);
+    font-weight: 600;
+    margin-left: auto;
+    font-size: 0.72rem;
+  }
+
+  /* ===== TAB: BENEFICIOS ===== */
+  #tab-beneficios {
+    padding: 20px 18px;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #tab-beneficios.active { display: flex; }
+
+  .nivel-card {
+    background: linear-gradient(135deg, #1a1410, #2d2218);
+    border-radius: 18px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+
+  .nivel-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,0.12), transparent 70%);
+  }
+
+  .nivel-label {
+    font-size: 0.62rem;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .nivel-titulo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .nivel-titulo.bronce { color: var(--bronce); }
+  .nivel-titulo.plata { color: var(--plata); }
+  .nivel-titulo.oro { color: var(--oro); }
+
+  .nivel-desc {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.45);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .nivel-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nivel-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .nivel-bar-fill {
+    height: 100%;
+    width: 68%;
+    background: linear-gradient(90deg, var(--bronce), var(--tierra-arena));
+    border-radius: 6px;
+  }
+
+  .nivel-pct {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--tierra-arena);
+  }
+
+  .logros-section .section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--negro-suave);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .logros-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .logro-chip {
+    background: white;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--sombra-suave);
+  }
+
+  .logro-chip.bloqueado { opacity: 0.45; filter: grayscale(80%); }
+
+  .logro-chip-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .logro-chip-icon.verde { background: rgba(40,145,108,0.1); color: var(--verde-claro); }
+  .logro-chip-icon.tierra { background: rgba(92,64,51,0.1); color: var(--tierra-media); }
+  .logro-chip-icon.oro-bg { background: rgba(212,175,55,0.12); color: var(--oro); }
+  .logro-chip-icon.azul { background: rgba(74,127,154,0.1); color: #4a7f9a; }
+
+  .logro-chip-text .l-name {
+    font-size: 0.63rem;
+    font-weight: 700;
+    color: var(--negro-suave);
+    margin-bottom: 1px;
+  }
+
+  .logro-chip-text .l-desc {
+    font-size: 0.55rem;
+    color: var(--gris-texto);
+  }
+
+  /* Cupones */
+  .cupones-section .section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--negro-suave);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .cupon-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--sombra-suave);
+    margin-bottom: 8px;
+    display: flex;
+    border: 1px solid rgba(0,0,0,0.04);
+    position: relative;
+  }
+
+  .cupon-lateral {
+    width: 6px;
+    flex-shrink: 0;
+  }
+
+  .cupon-lateral.verde-lateral { background: var(--verde-claro); }
+  .cupon-lateral.tierra-lateral { background: var(--tierra-calida); }
+
+  .cupon-body {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .cupon-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .cupon-icon.verde { background: rgba(40,145,108,0.1); color: var(--verde-claro); }
+  .cupon-icon.tierra { background: rgba(196,149,106,0.12); color: var(--tierra-calida); }
+
+  .cupon-info { flex: 1; }
+
+  .cupon-info .c-desc {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--negro-suave);
+    margin-bottom: 2px;
+  }
+
+  .cupon-info .c-vence {
+    font-size: 0.58rem;
+    color: var(--gris-texto);
+  }
+
+  .cupon-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .cupon-pct.verde { color: var(--verde-claro); }
+  .cupon-pct.tierra { color: var(--tierra-calida); }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    display: flex;
+    align-items: stretch;
+    background: white;
+    border-top: 1px solid rgba(0,0,0,0.06);
+    padding: 10px 8px 20px;
+    flex-shrink: 0;
+    gap: 0;
+    position: relative;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .nav-item i {
+    font-size: 1rem;
+    color: var(--gris-medio);
+    transition: all 0.2s;
+  }
+
+  .nav-item span {
+    font-size: 0.6rem;
+    color: var(--gris-medio);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+  }
+
+  .nav-item.active i { color: var(--verde-claro); }
+  .nav-item.active span { color: var(--verde-claro); font-weight: 700; }
+
+  .nav-item.active::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 3px;
+    background: var(--verde-claro);
+    border-radius: 0 0 3px 3px;
+  }
+
+  /* Indicador central registro */
+  .nav-center-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--verde-claro), var(--verde-pasto));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(40,145,108,0.35);
+    margin-top: -20px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+    position: relative;
+  }
+
+  .nav-center-btn.active {
+    background: linear-gradient(135deg, var(--verde-bosque), var(--verde-medio));
+    box-shadow: 0 6px 16px rgba(26,58,42,0.4);
+  }
+
+  .nav-center-btn:active { transform: scale(0.95); }
+  .nav-center-btn i { color: white; font-size: 1.1rem; }
+
+  /* ===== ANIMACIONES ===== */
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Toast notification */
+  .toast {
+    position: absolute;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--negro-suave);
+    color: white;
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 20px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Footer externo */
+  .footer-externo {
+    text-align: center;
+    margin-top: 28px;
+    animation: fadeSlideUp 1s ease 0.5s both;
+  }
+
+  .footer-externo p {
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.08em;
+    font-weight: 400;
+  }
+
+  .arcor-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 6px 14px;
+    margin-top: 8px;
+  }
+
+  .arcor-tag i { color: var(--verde-menta); font-size: 0.65rem; }
+  .arcor-tag span { font-size: 0.62rem; color: rgba(255,255,255,0.5); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<!-- Header externo -->
+<div class="header-externo">
+  <div class="logo-arcor">
+    <div class="logo-dot"></div>
+    <h1>AgroCarbono App</h1>
+    <div class="logo-dot"></div>
+  </div>
+  <p>Programa Agro +30 · Grupo Arcor · MVP 2026–2027</p>
+</div>
+
+<!-- Envoltorio del teléfono -->
+<div class="phone-wrapper">
+  <div class="phone-device">
+    <div class="phone-screen">
+
+      <!-- Notch -->
+      <div class="phone-notch">
+        <div class="notch-mic"></div>
+        <div class="notch-camera"></div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <i class="fas fa-signal"></i>
+          <i class="fas fa-wifi"></i>
+          <i class="fas fa-battery-three-quarters"></i>
+        </div>
+      </div>
+
+      <!-- App Header -->
+      <div class="app-header">
+        <div class="app-header-top">
+          <div class="app-logo">
+            <div class="app-logo-icon">
+              <i class="fas fa-leaf"></i>
+            </div>
+            <div class="app-logo-text">
+              <span class="name">AgroCarbono</span>
+              <span class="sub">PROGRAMA AGRO +30</span>
+            </div>
+          </div>
+          <div class="app-header-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+        </div>
+        <div class="app-greeting">Bienvenido,</div>
+        <div class="app-username">Don Carlos Gómez</div>
+      </div>
+
+      <!-- Contenido de pantallas -->
+      <div class="screen-content">
+
+        <!-- TAB INICIO -->
+        <div id="tab-inicio" class="tab-panel active">
+
+          <div class="offline-banner">
+            <div class="offline-icon">
+              <i class="fas fa-shield-halved"></i>
+            </div>
+            <div class="offline-text">
+              <div class="title">Modo Offline Activo</div>
+              <div class="desc">Datos protegidos localmente.<br>Se sincronizarán al recuperar señal.</div>
+            </div>
+            <div class="offline-dot"></div>
+          </div>
+
+          <div class="cert-card">
+            <div class="cert-card-header">
+              <div class="cert-card-title">Certificación Carbono</div>
+              <div class="cert-badge">🌿 Nivel Bronce</div>
+            </div>
+            <div class="progress-label">
+              <span>Progreso hacia Plata</span>
+              <span class="pct">68%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill"></div>
+            </div>
+            <div class="milestones">
+              <div class="milestone">
+                <div class="milestone-circle done"><i class="fas fa-check"></i></div>
+                <div class="milestone-label done">Bronce</div>
+              </div>
+              <div class="milestone">
+                <div class="milestone-circle active"><i class="fas fa-star"></i></div>
+                <div class="milestone-label active">Plata</div>
+              </div>
+              <div class="milestone">
+                <div class="milestone-circle pending"><i class="fas fa-crown"></i></div>
+                <div class="milestone-label pending">Oro</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="stat-icon co2"><i class="fas fa-cloud"></i></div>
+              <div class="stat-value">4.2t</div>
+              <div class="stat-label">CO₂ capturado</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon has"><i class="fas fa-seedling"></i></div>
+              <div class="stat-value">180ha</div>
+              <div class="stat-label">Hectáreas activas</div>
+            </div>
+          </div>
+
+          <div class="sello-card">
+            <div class="sello-icon">
+              <i class="fas fa-certificate"></i>
+            </div>
+            <div class="sello-info">
+              <div class="sello-titulo">Sello Proveedor Preferente</div>
+              <div class="sello-desc">Complete Nivel Plata para activar prioridad de compra garantizada en cosecha.</div>
+            </div>
+            <div class="sello-check">
+              <i class="fas fa-lock"></i>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TAB REGISTRO -->
+        <div id="tab-registro" class="tab-panel">
+
+          <div class="registro-header">Registrar Práctica</div>
+          <div class="registro-sub">Seleccione la actividad realizada hoy en campo</div>
+
+          <div class="registro-fecha">
+            <i class="fas fa-calendar-day"></i>
+            <span>Fecha de registro</span>
+            <span class="fecha-val">30 Mayo 2026</span>
+          </div>
+
+          <div class="practica-grid">
+
+            <button class="practica-btn" onclick="togglePractica(this)">
+              <div class="practica-icon-wrap laboreo">
+                <i class="fas fa-tractor"></i>
+              </div>
+              <div class="practica-info">
+                <div class="p-nombre">Laboreo de Conservación</div>
+                <div class="p-desc">Labranza mínima o siembra directa para preservar la estructura del suelo</div>
+              </div>
+              <div class="practica-co2">
+                <span class="co2-val">+0.8t</span>
+                <span class="co2-label">CO₂/ha</span>
+              </div>
+              <div class="practica-check"><i class="fas fa-check"></i></div>
+            </button>
+
+            <button class="practica-btn" onclick="togglePractica(this)">
+              <div class="practica-icon-wrap biofert">
+                <i class="fas fa-leaf"></i>
+              </div>
+              <div class="practica-info">
+                <div class="p-nombre">Biofertilizantes Orgánicos</div>
+                <div class="p-desc">Aplicación de compost, micorrizas o inoculantes biológicos al suelo</div>
+              </div>
+              <div class="practica-co2">
+                <span class="co2-val">+1.2t</span>
+                <span class="co2-label">CO₂/ha</span>
+              </div>
+              <div class="practica-check"><i class="fas fa-check"></i></div>
+            </button>
+
+            <button class="practica-btn" onclick="togglePractica(this)">
+              <div class="practica-icon-wrap suelo">
+                <i class="fas fa-thermometer-half"></i>
+              </div>
+              <div class="practica-info">
+                <div class="p-nombre">Salud y Humedad del Suelo</div>
+                <div class="p-desc">Monitoreo de temperatura, humedad y carbono orgánico mediante sensor</div>
+              </div>
+              <div class="practica-co2">
+                <span class="co2-val">+0.5t</span>
+                <span class="co2-label">CO₂/ha</span>
+              </div>
+              <div class="practica-check"><i class="fas fa-check"></i></div>
+            </button>
+
+          </div>
+
+          <button class="registro-submit" onclick="mostrarToast('✓ Práctica registrada localmente')">
+            <i class="fas fa-plus-circle"></i>
+            Registrar en AgroCarbono
+          </button>
+
+        </div>
+
+        <!-- TAB BENEFICIOS -->
+        <div id="tab-beneficios" class="tab-panel">
+
+          <div class="nivel-card">
+            <div class="nivel-label">Nivel Actual</div>
+            <div class="nivel-titulo bronce">🥉 Bronce Sustentable</div>
+            <div class="nivel-desc">Acumule más prácticas para avanzar a Plata y desbloquear el Sello de Proveedor Preferente.</div>
+            <div class="nivel-progress-row">
+              <div class="nivel-bar-bg">
+                <div class="nivel-bar-fill"></div>
+              </div>
+              <div class="nivel-pct">68% → Plata</div>
+            </div>
+          </div>
+
+          <div class="logros-section">
+            <div class="section-title">Logros Desbloqueados</div>
+            <div class="logros-grid">
+              <div class="logro-chip">
+                <div class="logro-chip-icon verde"><i class="fas fa-seedling"></i></div>
+                <div class="logro-chip-text">
+                  <div class="l-name">Primer Registro</div>
+                  <div class="l-desc">1 práctica</div>
+                </div>
+              </div>
+              <div class="logro-chip">
+                <div class="logro-chip-icon tierra"><i class="fas fa-tractor"></i></div>
+                <div class="logro-chip-text">
+                  <div class="l-name">Labrancero</div>
+                  <div class="l-desc">10 laboreos</div>
+                </div>
+              </div>
+              <div class="logro-chip bloqueado">
+                <div class="logro-chip-icon oro-bg"><i class="fas fa-crown"></i></div>
+                <div class="logro-chip-text">
+                  <div class="l-name">Nivel Plata</div>
+                  <div class="l-desc">Bloqueado</div>
+                </div>
+              </div>
+              <div class="logro-chip bloqueado">
+                <div class="logro-chip-icon azul"><i class="fas fa-certificate"></i></div>
+                <div class="logro-chip-text">
+                  <div class="l-name">Certificado</div>
+                  <div class="l-desc">Bloqueado</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cupones-section">
+            <div class="section-title">Cupones Activos</div>
+
+            <div class="cupon-card">
+              <div class="cupon-lateral verde-lateral"></div>
+              <div class="cupon-body">
+                <div class="cupon-icon verde"><i class="fas fa-flask"></i></div>
+                <div class="cupon-info">
+                  <div class="c-desc">Bioinsumos Arcor — Línea Regenera</div>
+                  <div class="c-vence">Vence: 30 Jun 2026</div>
+                </div>
+                <div class="cupon-pct verde">15%</div>
+              </div>
+            </div>
+
+            <div class="cupon-card">
+              <div class="cupon-lateral tierra-lateral"></div>
+              <div class="cupon-body">
+                <div class="cupon-icon tierra"><i class="fas fa-wheat-awn"></i></div>
+                <div class="cupon-info">
+                  <div class="c-desc">Semillas certificadas — Pack Soja</div>
+                  <div class="c-vence">Vence: 15 Jul 2026</div>
+                </div>
+                <div class="cupon-pct tierra">10%</div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('inicio', this)" id="nav-inicio">
+          <i class="fas fa-house"></i>
+          <span>Inicio</span>
+        </div>
+
+        <div class="nav-center-btn" onclick="switchTab('registro', document.getElementById('nav-registro'))" id="nav-registro-btn">
+          <i class="fas fa-plus"></i>
+        </div>
+
+        <div class="nav-item" onclick="switchTab('beneficios', this)" id="nav-beneficios">
+          <i class="fas fa-gift"></i>
+          <span>Beneficios</span>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast"></div>
+
+    </div><!-- /phone-screen -->
+  </div><!-- /phone-device -->
+</div><!-- /phone-wrapper -->
+
+<!-- Footer externo -->
+<div class="footer-externo">
+  <p>PROTOTIPO MVP — EVALUACIÓN SUMATIVA U3 · IPSS 2026</p>
+  <div class="arcor-tag">
+    <i class="fas fa-leaf"></i>
+    <span>Vivir Mejor 2030 · Grupo Arcor</span>
+  </div>
+</div>
+
+<script>
+  // Gestión de tabs
+  function switchTab(tabName, navElement) {
+    // Ocultar todos los paneles
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    // Desactivar todos los nav items
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('nav-registro-btn').classList.remove('active');
+
+    // Mostrar el panel seleccionado
+    document.getElementById('tab-' + tabName).classList.add('active');
+
+    // Activar el nav correspondiente
+    if (tabName === 'registro') {
+      document.getElementById('nav-registro-btn').classList.add('active');
+    } else if (navElement && navElement.classList.contains('nav-item')) {
+      navElement.classList.add('active');
+    }
+
+    // Actualizar header según tab
+    const greeting = document.querySelector('.app-greeting');
+    const username = document.querySelector('.app-username');
+
+    if (tabName === 'inicio') {
+      greeting.textContent = 'Bienvenido,';
+      username.textContent = 'Don Carlos Gómez';
+    } else if (tabName === 'registro') {
+      greeting.textContent = 'Campaña 2026 ·';
+      username.textContent = 'Nueva práctica';
+    } else if (tabName === 'beneficios') {
+      greeting.textContent = 'Sus beneficios,';
+      username.textContent = 'Don Carlos Gómez';
+    }
+  }
+
+  // Toggle selección de prácticas
+  function togglePractica(btn) {
+    btn.classList.toggle('selected');
+  }
+
+  // Toast notification
+  function mostrarToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    setTimeout(() => toast.classList.remove('visible'), 2500);
+  }
+
+  // Actualizar fecha real
+  const now = new Date();
+  const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+  const fechaEl = document.querySelector('.fecha-val');
+  if (fechaEl) {
+    fechaEl.textContent = now.toLocaleDateString('es-AR', opts);
+  }
+</script>
+
+</body>
+</html>
